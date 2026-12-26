@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper Refrain · Music box workshop</title>
+<style>
+:root{--ink:#182c43;--blue:#2146be;--paper:#fffaf0;--rust:#b63c22;--thin:#c9c4b5;--base:#f4f0e5}
+*{box-sizing:border-box}
+body{background:var(--base);color:var(--ink);margin:0;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1150px;padding:0 34px;margin:auto}
+header,footer,.bar,.controls,.listen,.legend,.line{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+header,footer,.bar,.line{justify-content:space-between}
+header{padding:18px 0;border-bottom:2px solid var(--ink)}
+.brand,small,.tag,summary,code,.legend,footer,.eyebrow{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.06em}
+.brand{display:flex;align-items:center;gap:12px;text-transform:uppercase}
+.stamp{background:radial-gradient(circle,#fffaf0 2px,transparent 2.5px) 0 0/9px 9px,var(--blue);width:36px;height:27px;transform:rotate(-8deg)}
+h1,h2,p{margin:0}
+h1{font:normal clamp(48px,7vw,90px)/1 Georgia,serif;letter-spacing:-.066em;color:var(--blue)}
+h1 i{font-weight:400}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:28px;margin:26px 0 28px}
+.hero p{font-size:17px;max-width:435px;line-height:1.5}
+.controls{border-top:1px solid var(--thin);padding:15px 0;gap:14px 25px}
+label{font-size:14px;font-weight:550;display:inline-flex;gap:8px;align-items:center}
+button,input,select,textarea{font:inherit;color:inherit;border:1px solid #a9acaa;border-radius:5px;padding:8px 12px;background:var(--paper)}
+button,summary,select{cursor:pointer}
+button,select{font-weight:600;font-size:14px}
+button:hover,select:hover{color:var(--blue);border-color:var(--blue)}
+button:disabled{opacity:.46;cursor:default}
+:focus-visible{outline:3px solid #df8214;outline-offset:3px}
+input{width:68px}
+select{padding-right:6px}
+#lang,#reset{background:transparent;border-color:transparent;text-decoration:underline;text-underline-offset:4px}
+#reset{margin-left:auto}
+.frame{background:var(--paper);border:1px solid var(--thin);box-shadow:0 5px 0 #e5dfcf;border-radius:7px;overflow:hidden}
+.bar{padding:14px 21px 12px;border-bottom:1px solid #ddd7c9}
+.tabs{display:flex;gap:3px}
+.tabs button{border:0;background:transparent}
+.tabs button[aria-pressed=true]{background:var(--ink);color:white}
+.legend{letter-spacing:0;font-weight:500;gap:18px}
+.rust{color:var(--rust)}
+.blue{color:var(--blue)}
+#roll{overflow-x:auto}
+svg{display:block;width:100%;min-width:690px}
+.shift{padding:0 22px 13px;color:#535b61;font-size:13px}
+.listen{padding:14px 20px;border-top:1px dashed #c8c2ae;background:#fcf5e5}
+#play{background:var(--blue);color:white;min-width:148px;border-color:var(--blue)}
+#pass{margin-left:auto}
+#download{background:transparent}
+.bottom{display:grid;grid-template-columns:1fr 1fr;gap:33px;margin:28px 0 22px}
+.bottom section{border-top:2px solid var(--ink);padding-top:12px;min-width:0}
+h2{font-size:22px;line-height:1.2;letter-spacing:-.025em;margin:7px 0 9px}
+.eyebrow{color:#4a5966;text-transform:uppercase}
+#plan,#miss{line-height:1.6;overflow-wrap:anywhere}
+code{font-size:14px;letter-spacing:0}
+details{border-top:1px solid var(--thin);padding:13px 0}
+summary{text-transform:uppercase;font-size:13px}
+textarea{font:14px/1.6 ui-monospace,monospace;width:100%;resize:vertical;margin:10px 0 4px}
+details p{font-size:14px;margin-top:9px;overflow-wrap:anywhere}
+footer{padding:20px 0;border-top:1px solid var(--thin);font-weight:400;letter-spacing:0}
+a{color:var(--blue)}
+#err{color:var(--rust);font-weight:600}
+#pins{overflow-wrap:anywhere}
+@media(max-width:760px){
+main{padding:0 15px}.hero,.bottom{grid-template-columns:1fr;gap:16px}.hero p{font-size:15px}
+.hero{margin:21px 0}.bar,.listen{padding:12px}.brand,footer,.legend{font-size:11px}
+.controls{gap:10px}.controls label{font-size:13px}.legend{gap:10px}button,input,select{padding:7px 9px}
+#pass{margin-left:0}#play{min-width:auto}.bottom{margin-top:21px}#reset{margin-left:0}
+}
+</style>
+<main>
+<header><div class="brand"><span class="stamp"></span><span data-en="Music box workshop" data-zh="纸带八音盒工作室"></span></div><button id="lang"></button></header>
+<div class="hero"><h1>Paper <i>Refrain</i></h1>
+<p data-en="Play the strip twice. A note that sounds on the first pass can disappear when the paper comes back around. Hear the difference, then try the smallest repair." data-zh="同一张纸带，第一遍听得见的音，循环到第二遍却可能漏掉。对比试听原谱和修复版，找出改动最少的排法。"></p></div>
+<div class="controls">
+<label><span data-en="Reader" data-zh="读头"></span><select id="model"><option value="5">Cedar</option><option value="3">Willow</option></select></label>
+<label><span data-en="Feed" data-zh="走纸"></span><select id="mode"><option value="loop" data-en="Loop" data-zh="循环"></option><option value="once" data-en="Single pass" data-zh="单次"></option></select></label>
+<label><span data-en="Slots" data-zh="纸带格数"></span><input id="length" type="number" min="1" max="128" value="32"></label>
+<label><span data-en="Max shift ±" data-zh="最大移动 ±"></span><input id="limit" type="number" min="0" max="8" value="2"></label>
+<button id="reset" data-en="Reset example" data-zh="恢复示例"></button>
+</div>
+<div class="frame">
+<div class="bar"><div class="tabs"><button id="before" data-en="Original" data-zh="原谱"></button><button id="after" data-en="Repair" data-zh="修复版"></button></div>
+<div class="legend"><span data-en="● Punch" data-zh="● 孔位"></span><span class="rust" data-en="× Miss" data-zh="× 漏音"></span><span class="blue" data-en="◯ Old position" data-zh="◯ 原始位置"></span><span data-en="◆ Locked" data-zh="◆ 锁定"></span></div></div>
+<div id="roll"></div>
+<div class="shift" data-en="Select a punched column to lock or release it. Try locking slot 19 on the original strip." data-zh="点击带孔的一列即可锁定或解锁。试试锁住原谱的第 19 格。"></div>
+<div class="listen"><button id="play"></button><small id="pass" aria-live="polite"></small><button id="download" data-en="Save strip · SVG" data-zh="保存纸带图 · SVG"></button></div>
+</div>
+<div class="bottom" aria-live="polite">
+<section><div class="eyebrow" id="rule"></div><h2 id="status"></h2><p id="miss"></p></section>
+<section><div class="eyebrow" data-en="02 / Repair" data-zh="02 / 修复"></div><h2 id="cost"></h2><p id="plan"></p></section>
+</div>
+<details id="edit"><summary data-en="Edit the score" data-zh="编辑乐谱"></summary>
+<p data-en="Enter ascending slots, starting at zero or later. Put ! after a slot to lock it. Use spaces within a chord and commas between columns. Pitches run from C4 to C5 on the white keys." data-zh="从第 0 格或之后开始，按顺序填写格号。格号后加 ! 锁定，和弦内用空格隔开，不同列用英文逗号隔开。支持 C4 至 C5 的八个白键音。"></p>
+<textarea id="score" rows="3" aria-label="Score"></textarea>
+<div class="line"><button id="apply" data-en="Apply score" data-zh="应用乐谱"></button><span id="err" role="alert"></span></div>
+</details>
+<details><summary data-en="Where the rules come from" data-zh="规则与验证"></summary>
+<p data-en="These readers are fictional. Each punch needs a minimum distance from the previous punch on that pitch. Playback mutes the later note when the gap is too short. Loop playback starts with a fresh reader and checks the seam on lap two. The diagram marks all misses in steady repetition." data-zh="两个读头都是虚构的。每个音与同一音高的前一个孔之间必须留够距离，否则后一个音会被静音。试听从空读头开始，第二遍会检查接缝。图上标出稳定循环时的所有漏音。"></p>
+<p data-en="The editor uses offline presets checked against the manual. Run node replay.mjs to rebuild the Knolo pack, query its six cards, verify the recorded receipt and compute the same example from the retrieved rules. Verification covers retrieval. The solver is tested independently." data-zh="编辑器使用与手册核对过的离线参数。运行 node replay.mjs 可以重建 Knolo 知识包、查询六条规则、验证回执并用检索结果重新计算示例。回执验证的是检索过程，求解器另有独立测试。"></p>
+<p id="pins"><a href="manual.md">manual.md</a> · <a href="README.md">README</a> · Knolo V5 · qr_69bc01121f71412293656490</p>
+</details>
+<footer><span>Paper Refrain / 01</span><span>Apache-2.0 · Knolo #294 · Lane 3</span></footer>
+</main>
+<script src="strip.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), S=Refrain;
+let zh=navigator.language.startsWith('zh'), fixed=false, data, lengthN, loop, gap;
+let score=S.original, audio, frame, bus;
+const t=(en,cn)=>zh?cn:en;
+const set=(id,text)=>$(id).textContent=text;
+const showTime=()=>set('pass',loop?t('Two passes','播放两遍'):t('One pass','播放一遍'));
+function stop(){
+  if(bus) bus.disconnect();
+  bus=null;
+  cancelAnimationFrame(frame);
+  $('cursor')?.setAttribute('visibility','hidden');
+  set('play',t('▶  Listen','▶  试听'));
+  showTime();
+}
+function board(){
+  const width=Math.max(750,75+lengthN*29), x=n=>39+(n+.5)*(width-51)/lengthN, y=n=>224-S.pitches.indexOf(n)*25;
+  const ink='#192e44', red='#bc391c', blue='#2146be';
+  const svg=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+width+' 262" style="min-width:'+width*.76+'px" font-family="monospace" font-size="12" fill="'+ink+'">'];
+  function line(a,b,c,d,color,sw=1){
+    svg.push('<path d="M'+a+' '+b+'L'+c+' '+d+'" stroke="'+color+'" stroke-width="'+sw+'"/>');
+  }
+  function label(a,b,text){svg.push('<text x="'+a+'" y="'+b+'" text-anchor="middle">'+text+'</text>');}
+  svg.push('<rect width="100%" height="100%" fill="#fffaf0"/>');
+  for(let i=0;i<lengthN;i++){
+    if(i%8<4) svg.push('<rect x="'+x(i-.5)+'" y="34" width="'+(x(1)-x(0))+'" height="205" fill="#f8f0df"/>');
+    line(x(i),35,x(i),238,i%4?'#e7e0cf':'#bdb6a6');
+    if(i%2===0) label(x(i),24,i);
+  }
+  for(const n of S.pitches){label(20,y(n)+4,n);line(x(-.5),y(n),x(lengthN-.5),y(n),'#d7d1c1');}
+  if(loop){for(const i of [-.5,lengthN-.5])line(x(i),35,x(i),238,'#b58363',2);}
+  const cx=i=>x(fixed?data.slots[i]:data.cols[i].t);
+  for(const [i,c] of data.cols.entries()) {
+    const a=cx(i), b=x(c.t);
+    if(c.lock) label(a,254,'◆');
+    for(const n of c.notes){
+      const h=y(n);
+      if(a!==b){
+        svg.push('<circle cx="'+b+'" cy="'+h+'" r="6" fill="#fffaf0" stroke="'+blue+'" stroke-width="2"/>');
+        line(a,h,b,h,blue,1.5);
+      }
+      const miss=!fixed && data.muted.some(m=>m.note===n && m.to===c.t);
+      if(miss) {
+        line(a-6,h-6,a+6,h+6,red,4);
+        line(a+6,h-6,a-6,h+6,red,4);
+      } else svg.push('<circle cx="'+a+'" cy="'+h+'" r="7" fill="'+(a===b?ink:blue)+'"/>');
+    }
+  }
+  data.cols.forEach((c,i)=>{
+    const w=Math.min(31,x(1)-x(0));
+    const title=t('Original slot ','原谱格号 ')+c.t+' · '+c.notes.join(' ')+ (c.lock?t(' · release',' · 解锁'):t(' · lock',' · 锁定'));
+    svg.push('<rect role="button" tabindex="0" aria-pressed="'+c.lock+'" aria-label="'+title+'" data-i="'+i+'" style="cursor:pointer" x="'+(cx(i)-w/2)+'" y="30" width="'+w+'" height="230" fill="transparent"><title>'+title+'</title></rect>');
+  });
+  svg.push('<path id="cursor" visibility="hidden" pointer-events="none" d="M0 30V238" stroke="#da6f1e" stroke-width="3"/></svg>');
+  $('roll').innerHTML=svg.join('');
+  for (const el of $('roll').querySelectorAll('[data-i]')){
+    const change=()=>{
+      const i=Number(el.dataset.i), c=data.cols[i];
+      c.lock=!c.lock;
+      score=S.format(data.cols);
+      $('score').value=score;
+      render();
+      $('roll').querySelector('[data-i="'+i+'"]').focus({preventScroll:true});
+    };
+    el.onclick=change;
+    el.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();change();}};
+  }
+  return x;
+}
+let coord;
+function render(){
+  stop();
+  document.documentElement.lang=zh?'zh-CN':'en';
+  document.querySelectorAll('[data-en]').forEach(el=>el.textContent=zh?el.dataset.zh:el.dataset.en);
+  set('lang',t('中文','English'));
+  lengthN=$('length').valueAsNumber;
+  loop=$('mode').value==='loop';
+  gap=Number($('model').value);
+  showTime();
+  set('err','');
+  try{data=S.solve(score,lengthN,gap,$('limit').valueAsNumber,loop);}
+  catch(e){
+    data=null;
+    $('edit').open=true;
+    set('err',e.message);
+    for (const key of ['roll','rule','status','miss','cost','plan']) set(key,'');
+  }
+  for(const key of ['play','download','before']) $(key).disabled=!data;
+  $('after').disabled=!data?.slots;
+  if(!data?.slots) fixed=false;
+  $('before').setAttribute('aria-pressed',!fixed);
+  $('after').setAttribute('aria-pressed',fixed);
+  if(!data)return;
+  coord=board();
+  const model=$('model').selectedOptions[0].text;
+  set('rule','01 / '+model+t(' · minimum gap ',' · 最小间距 ')+gap);
+  const count=data.muted.length;
+  set('status',count?t(count+' missed '+(count===1?'note':'notes')+' in the original','原谱有 '+count+' 个漏音'):t('Every note plays','所有音都能奏响'));
+  $('status').className=count?'rust':'';
+  set('miss',count?data.muted.map(m=>m.note+' · '+m.from+' → '+m.to+
+    (m.wrap?t(' across the seam',' 跨接缝'):'')+t(' gives ',' 间隔 ')+m.space+t(' slots.',' 格。')).join(' '):
+    t('The original spacing meets this reader’s limit.','原始间距满足当前读头要求。'));
+  if(data.failure){
+    const {chain,max}=data.failure, last=chain.at(-1);
+    set('cost',t('No repair within the limit','允许范围内无解'));
+    set('plan',chain.map(p=>p.slot).join(' → ')+t(' forces column ',' 迫使原第 ')+last.slot+
+      t(' to slot ',' 格移动到 ')+last.min+t(' or later. Its upper limit is ',' 格或之后。上限为 ')+max+t('.','。'));
+  }else{
+    const moves=data.cols.flatMap((c,i)=>c.t!==data.slots[i]?[c.t+' → '+data.slots[i]]:[]);
+    set('cost',moves.length?t('Move '+moves.length+(moves.length===1?' column':' columns'),'移动 '+moves.length+' 列'):t('Keep the score','无需修改'));
+    set('plan',(moves.length?moves.join('    ·    ')+t('. ','。'):'')+
+      t('Peak shift ','最大位移 ')+data.peak+t(' · total travel ',' 格 · 总位移 ')+data.total+t(' slots.',' 格。'));
+  }
+}
+$('play').onclick=async()=>{
+  if(bus){stop();return;}
+  try {
+    audio??=new AudioContext();
+    await audio.resume();
+    if(!data || bus)return;
+    bus=audio.createGain();
+    bus.gain.value=.09;
+    bus.connect(audio.destination);
+    set('play',t('■  Stop','■  停止'));
+    const start=audio.currentTime+.08, dt=.145, laps=loop?2:1;
+    for(let lap=0;lap<laps;lap++) data.cols.forEach((c,i)=>{
+      const at=start+(lap*lengthN+(fixed?data.slots[i]:c.t))*dt;
+      c.notes.forEach(n=>{
+        if(!fixed && data.muted.some(m=>m.note===n && m.to===c.t && (!m.wrap || lap>0)))return;
+        const freq=261.625565*Math.pow(2,[0,2,4,5,7,9,11,12][S.pitches.indexOf(n)]/12);
+        for(const [ratio,vol,decay] of [[1,.65,.64],[2.01,.23,.24],[4.06,.07,.11]]){
+          const o=audio.createOscillator(),g=audio.createGain();
+          o.frequency.value=freq*ratio;
+          g.gain.setValueAtTime(0,at);
+          g.gain.linearRampToValueAtTime(vol,at+.004);
+          g.gain.exponentialRampToValueAtTime(.0001,at+decay);
+          o.connect(g).connect(bus);
+          o.start(at);o.stop(at+decay);
+        }
+      });
+    });
+    function tick(){
+      const raw=Math.max(0,(audio.currentTime-start)/dt);
+      if(raw>=lengthN*laps+.65/dt){stop();return;}
+      if(raw<lengthN*laps){
+        $('cursor').setAttribute('visibility','visible');
+        $('cursor').setAttribute('transform','translate('+coord(Math.min(lengthN-.5,raw%lengthN))+' 0)');
+        set('pass',t('Pass ','第 ')+(Math.floor(raw/lengthN)+1)+' / '+laps+t('',' 遍'));
+      }
+      frame=requestAnimationFrame(tick);
+    }
+    tick();
+  }catch(e){stop();set('pass',t('Audio unavailable','无法播放音频'));}
+};
+$('download').onclick=()=>{
+  const svg=$('roll').querySelector('svg').cloneNode(true);
+  svg.querySelectorAll('[data-i],#cursor').forEach(el=>el.remove());
+  const a=document.createElement('a');
+  const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'}));
+  a.href=url;
+  a.download='refrain-'+(fixed?'repair':'original')+'.svg';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+};
+for(const id of ['model','mode','length','limit']) $(id).onchange=render;
+$('before').onclick=()=>{fixed=false;render();};
+$('after').onclick=()=>{fixed=true;render();};
+$('lang').onclick=()=>{zh=!zh;render();};
+$('apply').onclick=()=>{score=$('score').value;fixed=false;render();};
+$('reset').onclick=()=>{
+  score=S.original;fixed=false;
+  $('score').value=score;$('length').value=32;$('limit').value=2;
+  $('model').value=5;$('mode').value='loop';
+  render();
+};
+$('score').value=score;
+render();
+</script></html>
