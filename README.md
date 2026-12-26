@@ -84,4 +84,4 @@ node node_modules/@knolo/cli/bin/knolo.mjs receipt cite receipt.json --pack refr
 
 ### Credits
 
-An original Lane 3 entry for [Knolo #294](https://github.com/HiveForensics-AI/knolo-core/issues/294) from @shucipan. OpenAI Codex designed, implemented and tested this contribution with the entrant's authorization. The score, reader rules, editor and pack are released under [Apache-2.0](LICENSE). The npm dependencies retain their own licenses.
+An original Lane 3 entry for [Knolo #294](https://github.com/HiveForensics-AI/knolo-core/issues/294) from @shucipan. An AI assistant designed, implemented and tested this contribution with the entrant's authorization. The score, reader rules, editor and pack are released under [Apache-2.0](LICENSE). The npm dependencies retain their own licenses.
